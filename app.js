@@ -5,7 +5,7 @@ const $ = (s) => document.querySelector(s);
 const BOX = { w: -3.45, s: 55.87, e: -3.07, n: 56.005 };
 const VIEW = { center: [-3.1935, 55.9493], zoom: 15.7, pitch: 60, bearing: -20 };
 const CACHE = 'edinburgh-map-1';
-const OVERPASS = ['https://overpass.private.coffee/api/interpreter', 'https://ovp.dresel.systems/api/interpreter'];
+const OVERPASS = ['https://ovp.dresel.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
 const store = {
   get(k, d) { try { const v = JSON.parse(localStorage.getItem('edi-' + k)); return v === null ? d : v; } catch { return d; } },
   set(k, v) { try { localStorage.setItem('edi-' + k, JSON.stringify(v)); return true; } catch { return false; } }

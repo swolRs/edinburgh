@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Edinburgh Map</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="description" content="A 3D map of Edinburgh with restaurants, pubs, sights and views. Works offline.">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Edinburgh">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="maplibre-gl.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="map" aria-label="Map of Edinburgh"></main>
+
+<div id="top">
+  <label id="searchbox">
+    <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M13.5 13.5 18 18"/></svg>
+    <input id="q" type="search" placeholder="Search places or food" autocomplete="off" autocorrect="off" enterkeyhint="search" aria-label="Search places or food">
+  </label>
+  <div id="chips" role="group" aria-label="Show on the map"></div>
+</div>
+
+<div id="tools">
+  <button id="b3d" aria-pressed="true">2D</button>
+  <button id="bnorth" aria-label="Turn the map to face north"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 3 15.500 18 11 15 6.500 18Z"/></svg></button>
+  <button id="bme" aria-label="Show where I am"><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="5"/><path d="M11 1.500V5M11 17v3.500M1.500 11H5M17 11h3.500"/></svg></button>
+</div>
+
+<p id="toast" role="status" hidden></p>
+
+<section id="panel" aria-live="polite"></section>
+<section id="page" hidden></section>
+
+<nav id="tabs">
+  <button data-tab="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3ZM9 3v15M15 6v15"/></svg>Map</button>
+  <button data-tab="places"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M4 3v5q0 3 3 3t3-3V3M17 21V3q-4 3-3.500 10H17"/></svg>Places</button>
+  <button data-tab="saved"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-5-6 5Z"/></svg>Saved</button>
+  <button data-tab="offline"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M7 10l5 5 5-5M4 16v4h16v-4"/></svg>Offline</button>
+</nav>
+<script src="maplibre-gl.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

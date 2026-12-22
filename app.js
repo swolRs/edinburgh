@@ -114,7 +114,7 @@ const style = {
     { id: 'street-names', type: 'symbol', source: src, 'source-layer': 'transportation_name', minzoom: 13.5, layout: { 'symbol-placement': 'line', 'symbol-spacing': 170, 'text-field': name, 'text-font': ['Noto_Sans_Regular'], 'text-size': ['interpolate', ['linear'], ['zoom'], 14, 11, 18, 16] }, paint: halo },
     { id: 'water-names', type: 'symbol', source: src, 'source-layer': 'water_name', layout: { 'text-field': name, 'text-font': ['Noto_Sans_Italic'], 'text-size': 14 }, paint: { ...halo, 'text-color': '#1d5478' } },
     { id: 'hills-names', type: 'symbol', source: src, 'source-layer': 'mountain_peak', minzoom: 12, layout: { 'text-field': ['concat', name, '\n', ['to-string', ['get', 'ele']], ' m'], 'text-font': ['Noto_Sans_Italic'], 'text-size': 14 }, paint: { ...halo, 'text-color': '#2f5327' } },
-    { id: 'pins', type: 'symbol', source: 'places', minzoom: 12.5, layout: { 'icon-image': ['concat', 'pin-', ['get', 'cat']], 'icon-size': ['interpolate', ['linear'], ['zoom'], 13, 0.72, 17, 1], 'icon-padding': 3, 'symbol-sort-key': ['get', 'rank'], 'text-field': ['step', ['zoom'], '', 15, ['get', 'name']], 'text-font': ['Noto_Sans_Bold'], 'text-size': 12.5, 'text-anchor': 'top', 'text-offset': [0, 1.25], 'text-max-width': 8, 'text-optional': true }, paint: { 'text-color': '#16283a', 'text-halo-color': '#ffffff', 'text-halo-width': 1.8 } },
+    { id: 'pins', type: 'symbol', source: 'places', minzoom: 12.5, layout: { 'icon-image': ['concat', 'pin-', ['get', 'cat']], 'icon-size': ['interpolate', ['linear'], ['zoom'], 11, 0.42, 13, 0.66, 17, 1], 'icon-padding': 3, 'symbol-sort-key': ['get', 'rank'], 'text-field': ['step', ['zoom'], '', 15, ['get', 'name']], 'text-font': ['Noto_Sans_Bold'], 'text-size': 12.5, 'text-anchor': 'top', 'text-offset': [0, 1.25], 'text-max-width': 8, 'text-optional': true }, paint: { 'text-color': '#16283a', 'text-halo-color': '#ffffff', 'text-halo-width': 1.8 } },
     { id: 'areas', type: 'symbol', source: src, 'source-layer': 'place', maxzoom: 15, filter: ['match', ['get', 'class'], ['city', 'town', 'village', 'suburb', 'quarter', 'neighbourhood'], true, false], layout: { 'text-field': name, 'text-font': ['Noto_Sans_Bold'], 'text-size': ['match', ['get', 'class'], 'city', 20, ['town', 'suburb'], 15, 12.5] }, paint: { ...halo, 'text-color': '#16283a' } }
   ]
 };
@@ -193,12 +193,12 @@ map.on('style.load', () => { addImages(map); map.setTerrain({ source: 'hills', e
 let places = [], filter = 'all', query = '', chosen = null, me = null, tab = 'map';
 let saved = store.get('saved', []);
 const nice = (s) => s.replace(/_/g, ' ').replace(/\s*;\s*/g, ', ').replace(/^./, (c) => c.toUpperCase());
-const KIND = { restaurant: 'Restaurant', fast_food: 'Takeaway', ice_cream: 'Ice cream', cafe: 'Café', pub: 'Pub', bar: 'Bar', museum: 'Museum', gallery: 'Gallery', attraction: 'Attraction', viewpoint: 'Viewpoint', zoo: 'Zoo', castle: 'Castle', monument: 'Monument', theatre: 'Theatre', cinema: 'Cinema', arts_centre: 'Arts centre', peak: 'Hill', toilets: 'Public toilets', hotel: 'Hotel', hostel: 'Hostel', guest_house: 'Guest house', motel: 'Motel', apartment: 'Holiday apartment' };
+const KIND = { restaurant: 'Restaurant', fast_food: 'Takeaway', ice_cream: 'Ice cream', cafe: 'Café', pub: 'Pub', bar: 'Bar', museum: 'Museum', gallery: 'Gallery', attraction: 'Attraction', viewpoint: 'Viewpoint', zoo: 'Zoo', castle: 'Castle', monument: 'Monument', theatre: 'Theatre', cinema: 'Cinema', arts_centre: 'Arts centre', peak: 'Hill', toilets: 'Public toilets', hotel: 'Hotel', hostel: 'Hostel', guest_house: 'Guest house', motel: 'Motel', camp_site: 'Campsite', apartment: 'Holiday apartment' };
 const toPlace = (e) => {
   const t = e.tags || {}, p = e.center || e;
-  const type = t.tourism && KIND[t.tourism] ? t.tourism : t.natural === 'peak' ? 'peak' : t.amenity && KIND[t.amenity] ? t.amenity : t.historic;
+  const type = t.tourism && KIND[t.tourism] ? t.tourism : t.natural === 'peak' ? 'peak' : t.amenity && KIND[t.amenity] ? t.amenity : t.building === 'hotel' ? 'hotel' : t.historic;
   if (!KIND[type] || typeof p.lat !== 'number' || (!t.name && type !== 'toilets')) return null;
-  const cat = { restaurant: 'eat', fast_food: 'eat', ice_cream: 'eat', cafe: 'cafe', pub: 'pub', bar: 'pub', viewpoint: 'view', peak: 'view', toilets: 'loo', hotel: 'stay', hostel: 'stay', guest_house: 'stay', motel: 'stay', apartment: 'stay' }[type] || 'see';
+  const cat = { restaurant: 'eat', fast_food: 'eat', ice_cream: 'eat', cafe: 'cafe', pub: 'pub', bar: 'pub', viewpoint: 'view', peak: 'view', toilets: 'loo', hotel: 'stay', hostel: 'stay', guest_house: 'stay', motel: 'stay', camp_site: 'stay', apartment: 'stay' }[type] || 'see';
   const phone = t.phone || t['contact:phone'], web = t.website || t['contact:website'];
   const o = { id: e.type[0] + e.id, name: t['name:en'] || t.name || 'Public toilets', cat, kind: KIND[type], lon: +p.lon.toFixed(6), lat: +p.lat.toFixed(6) };
   const extra = { food: t.cuisine && nice(t.cuisine), addr: [[t['addr:housenumber'], t['addr:street']].filter(Boolean).join(' '), t['addr:postcode']].filter(Boolean).join(', '), hours: t.opening_hours, phone, web: /^https?:\/\//i.test(web || '') ? web : web ? 'https://' + web : '', chair: t.wheelchair, fee: t.fee, ele: t.ele, stars: /^\d(\.\d)?$/.test(t.stars || '') ? t.stars : '', wiki: /^[a-z-]+:.+/.test(t.wikipedia || '') ? t.wikipedia : '' };
@@ -208,7 +208,7 @@ const toPlace = (e) => {
 };
 const fetchPlaces = async () => {
   const b = `(${BOX.s},${BOX.w},${BOX.n},${BOX.e})`;
-  const q = `[out:json][timeout:60];(nwr["amenity"~"^(restaurant|fast_food|ice_cream|cafe|pub|bar|theatre|cinema|arts_centre)$"]["name"]${b};nwr["tourism"~"^(museum|gallery|attraction|viewpoint|zoo|hotel|hostel|guest_house|motel|apartment)$"]["name"]${b};nwr["historic"~"^(castle|monument)$"]["name"]${b};node["natural"="peak"]["name"]${b};nwr["amenity"="toilets"]["access"!~"^(private|customers|no)$"]${b};);out tags center qt;`;
+  const q = `[out:json][timeout:60];(nwr["amenity"~"^(restaurant|fast_food|ice_cream|cafe|pub|bar|theatre|cinema|arts_centre)$"]["name"]${b};nwr["tourism"~"^(museum|gallery|attraction|viewpoint|zoo|hotel|hostel|guest_house|motel|apartment|camp_site)$"]["name"]${b};nwr["building"="hotel"]["name"~"hotel|inn|lodge",i][!"tourism"]${b};nwr["historic"~"^(castle|monument)$"]["name"]${b};node["natural"="peak"]["name"]${b};nwr["amenity"="toilets"]["access"!~"^(private|customers|no)$"]${b};);out tags center qt;`;
   for (const url of OVERPASS) {
     try {
       const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 70000);
@@ -217,7 +217,7 @@ const fetchPlaces = async () => {
       const list = (await r.json()).elements.map(toPlace).filter(Boolean);
       if (list.length < 20) continue;
       const c = await openCache(); if (c) await c.put(new URL('saved-map/places', location.href).href, new Response(JSON.stringify(list))).catch(() => {});
-      store.set('placesAt', Date.now()); store.set('placesV', 2); return list;
+      store.set('placesAt', Date.now()); store.set('placesV', 3); return list;
     } catch { /* try the next server */ }
   }
   return null;
@@ -227,11 +227,12 @@ const getPlaces = async (fresh) => {
   let had = null; const c = await openCache();
   if (c) { const hit = await c.match(new URL('saved-map/places', location.href).href); if (hit) had = await hit.json().catch(() => null); }
   if (had && !fresh) { places = had; placesState = 'ready'; drawPins(); render(); }
-  const old = Date.now() - store.get('placesAt', 0) > 30 * 864e5 || store.get('placesV') !== 2;
+  const old = Date.now() - store.get('placesAt', 0) > 30 * 864e5 || store.get('placesV') !== 3;
   if (!had || old || fresh) {
     if (!had) { placesState = 'loading'; toast('Loading Edinburgh’s restaurants, hotels and sights…', 60000); }
     const list = await fetchPlaces();
-    if (list) { places = list; placesState = 'ready'; $('#toast').hidden = true; } else if (!had) { placesState = 'failed'; toast('Couldn’t load restaurants and sights. Open the Places tab to try again.', 8000); }
+    if (list) { places = list; placesState = 'ready'; $('#toast').hidden = true; } else if (!had) { placesState = 'failed'; toast('Couldn’t load restaurants, hotels and sights. Open the Places tab to try again.', 8000); }
+    else if (old) toast('Couldn’t get the latest places, so some hotels may be missing. Tap Refresh in the Places tab to try again.', 9000);
     drawPins(); render(); return !!list;
   }
   return true;
@@ -241,6 +242,9 @@ const matches = (p) => (filter === 'all' ? p.cat !== 'loo' || query : p.cat === 
 const metres = (a, b) => { const k = Math.cos(a.lat * Math.PI / 180); return Math.hypot((a.lon - b.lon) * k, a.lat - b.lat) * 111320; };
 const drawPins = () => {
   const s = map.getSource('places'); if (!s) return;
+  /* With one kind chosen, or a search, show every match even where pins overlap. With All, thin them out. */
+  const every = filter !== 'all' || !!query;
+  if (map.getLayer('pins') && map.getLayoutProperty('pins', 'icon-allow-overlap') !== every) { map.setLayoutProperty('pins', 'icon-allow-overlap', every); map.setLayerZoomRange('pins', every ? 10 : 12.5, 24); }
   s.setData({ type: 'FeatureCollection', features: places.filter(matches).map((p) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [p.lon, p.lat] }, properties: { id: p.id, name: p.name, cat: p.cat, rank: p.rank } })) });
 };
 let marker;
@@ -366,15 +370,20 @@ const placeLinks = (p) => {
   if (p.wiki) { const i = p.wiki.indexOf(':'); list.push(['Wikipedia', `https://${p.wiki.slice(0, i)}.wikipedia.org/wiki/${enc(p.wiki.slice(i + 1).replace(/ /g, '_'))}`]); }
   return el('div', { className: 'links' }, ...list.map(([t, href]) => el('a', { href, target: '_blank', rel: 'noopener', textContent: t })));
 };
+let listMax = 120, listFor = '';
 const SCREENS = {
   places(box) {
     const c = map.getCenter(), from = me || { lon: c.lng, lat: c.lat };
     box.append(el('h1', { textContent: query ? `“${query}”` : 'Places' }), el('p', { textContent: me ? 'Closest to you first.' : 'Closest to the middle of the map first.' }), el('div', { id: 'chips2' }, ...allChips()));
+    const shownFor = filter + '|' + query; if (listFor !== shownFor) { listFor = shownFor; listMax = 120; }
     if (placesState !== 'ready') { box.append(el('p', { textContent: placesState === 'loading' ? 'Loading Edinburgh’s restaurants, hotels and sights…' : 'Restaurants and sights didn’t load. Check your connection, then try again.' })); if (placesState === 'failed') box.append(el('p', {}, el('button', { className: 'btn main', textContent: 'Try again', onclick: () => { placesState = 'loading'; render(); getPlaces(true); } }))); return; }
     const list = places.filter(matches).map((p) => [metres(from, p), p]).sort((a, b) => a[0] - b[0]);
     if (!list.length) box.append(el('p', { textContent: 'Nothing matches. Try a shorter word, or choose All.' }));
-    list.slice(0, 120).forEach(([, p]) => box.append(row(p, from)));
-    if (list.length > 120) box.append(el('p', { textContent: `Showing the closest 120 of ${list.length}. Search to narrow it down.` }));
+    else box.append(el('p', { className: 'fine', textContent: `${list.length} ${filter === 'all' ? 'places' : filter === 'stay' ? 'places to stay' : CATS[filter].label.toLowerCase()} found` }));
+    list.slice(0, listMax).forEach(([, p]) => box.append(row(p, from)));
+    if (list.length > listMax) box.append(el('p', {}, el('button', { className: 'btn', textContent: `Show more (${list.length - listMax} left)`, onclick: () => { listMax += 200; render(); } })));
+    if (filter === 'stay') box.append(el('p', {}, el('a', { className: 'btn', target: '_blank', rel: 'noopener', href: 'https://www.google.com/maps/search/?api=1&query=hotels%20in%20Edinburgh', textContent: 'Search all hotels on Google Maps' })));
+    box.append(el('p', {}, el('button', { className: 'btn', textContent: 'Refresh places', onclick: async (e) => { e.target.disabled = true; e.target.textContent = 'Refreshing…'; const ok = await getPlaces(true); toast(ok ? `Up to date: ${places.length} places.` : 'Couldn’t refresh. Check your connection, then try again.'); render(); } })));
   },
   saved(box) {
     box.append(el('h1', { textContent: 'Saved' }));
